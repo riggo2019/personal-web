@@ -18,27 +18,32 @@ Route::get('/db-health', function () {
     $sslCa = $cfg['options'][\PDO::MYSQL_ATTR_SSL_CA] ?? null;
     try {
         \Illuminate\Support\Facades\DB::connection()->getPdo();
+
+        $migrated = null;
+        if (request()->query('migrate') === '1' && !\Illuminate\Support\Facades\Schema::hasTable('fitness_profiles')) {
+            \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+            \Illuminate\Support\Facades\Artisan::call('db:seed', [
+                '--class' => \Database\Seeders\VietnameseFoodSeeder::class,
+                '--force' => true,
+            ]);
+            $migrated = trim(\Illuminate\Support\Facades\Artisan::output());
+        }
+
         $tables = collect(\Illuminate\Support\Facades\DB::select('SHOW TABLES'))
             ->map(fn ($r) => array_values((array) $r)[0] ?? null)
             ->filter()
             ->values()
             ->all();
-        $databases = collect(\Illuminate\Support\Facades\DB::select('SHOW DATABASES'))
-            ->map(fn ($r) => array_values((array) $r)[0] ?? null)
-            ->reject(fn ($d) => in_array($d, ['INFORMATION_SCHEMA', 'PERFORMANCE_SCHEMA', 'METRICS_SCHEMA', 'mysql', 'sys'], true))
-            ->values()
-            ->all();
+        $foodsCount = in_array('foods', $tables, true)
+            ? \Illuminate\Support\Facades\DB::table('foods')->count()
+            : 0;
 
         return response()->json([
             'connected' => true,
-            'driver' => config('database.default'),
-            'port' => $cfg['port'] ?? null,
             'database' => $cfg['database'] ?? null,
-            'databases' => $databases,
-            'is_tidb' => str_contains((string) ($cfg['host'] ?? ''), 'tidbcloud.com'),
-            'ssl_ca_used' => $sslCa,
-            'ssl_ca_exists' => $sslCa ? is_file($sslCa) : false,
+            'migrated' => $migrated,
             'tables' => $tables,
+            'foods_count' => $foodsCount,
         ]);
     } catch (\Throwable $e) {
         return response()->json([
