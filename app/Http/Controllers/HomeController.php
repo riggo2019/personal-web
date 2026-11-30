@@ -15,18 +15,14 @@ class HomeController extends Controller
     {
         $isLoggedIn = false;
         $user = null;
-        $totalUsers = 0;
-        $recentUsers = collect();
 
         try {
             $isLoggedIn = Auth::check();
-            $user = Auth::user();
-            $totalUsers = User::count();
-            $recentUsers = User::latest()->take(5)->get();
+            $user = $isLoggedIn ? Auth::user() : null;
         } catch (\Throwable $e) {
-            // Tránh lỗi 500 trang chủ khi chưa kết nối hoặc chưa migrate Cloud DB
+            // Tránh lỗi 500 trang chủ khi DB chưa sẵn sàng
         }
 
-        return view('home', compact('isLoggedIn', 'user', 'totalUsers', 'recentUsers'));
+        return view('home', compact('isLoggedIn', 'user'));
     }
 }

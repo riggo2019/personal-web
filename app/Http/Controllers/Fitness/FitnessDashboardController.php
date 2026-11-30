@@ -17,15 +17,20 @@ use Illuminate\View\View;
 
 class FitnessDashboardController extends Controller
 {
+    private static bool $systemFoodsVerified = false;
+
     public function __construct(
         private readonly TdeeCalculationService $tdeeService
     ) {}
 
     public function index(Request $request): View
     {
-        // Tự động seed 68 thực phẩm chuẩn VN nếu database mới tinh chưa chạy seeder
-        if (Food::whereNull('user_id')->count() === 0) {
-            (new \Database\Seeders\VietnameseFoodSeeder())->run();
+        // Tự động seed 68 thực phẩm chuẩn VN nếu database mới tinh (chỉ kiểm tra 1 lần mỗi worker)
+        if (!self::$systemFoodsVerified) {
+            if (!Food::whereNull('user_id')->exists()) {
+                (new \Database\Seeders\VietnameseFoodSeeder())->run();
+            }
+            self::$systemFoodsVerified = true;
         }
 
         $user = $request->user();

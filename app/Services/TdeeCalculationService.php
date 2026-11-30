@@ -282,13 +282,17 @@ class TdeeCalculationService
         $weightKg = $this->getReferenceWeight($user, $dateStr, $profile);
         $bmr = $this->calculateBmr($profile->gender, $weightKg, (float) $profile->height_cm, (int) $profile->age);
         $walkingKcal = $this->calculateWalkingKcal((int) $log->steps, $weightKg);
-        $workoutsKcal = (float) $log->workouts()->sum('kcal_burned');
+        $workoutsKcal = $log->relationLoaded('workouts')
+            ? (float) $log->workouts->sum('kcal_burned')
+            : (float) $log->workouts()->sum('kcal_burned');
 
         $tdee = round(($bmr * self::BASE_ACTIVITY_FACTOR) + $walkingKcal + $workoutsKcal, 2);
 
-        $log->bmr_snapshot = $bmr;
-        $log->tdee_snapshot = $tdee;
-        $log->save();
+        if (abs((float) $log->bmr_snapshot - $bmr) > 0.009 || abs((float) $log->tdee_snapshot - $tdee) > 0.009) {
+            $log->bmr_snapshot = $bmr;
+            $log->tdee_snapshot = $tdee;
+            $log->save();
+        }
 
         return $log;
     }
@@ -330,8 +334,8 @@ class TdeeCalculationService
         $weightKg = $this->getReferenceWeight($user, $date, $profile);
 
         if ($log) {
-            $log = $this->recalculateDailyLog($log, $profile);
             $log->load(['workouts', 'mealEntries']);
+            $log = $this->recalculateDailyLog($log, $profile);
             $steps = (int) $log->steps;
             $bmr = (float) $log->bmr_snapshot;
             $tdee = (float) $log->tdee_snapshot;
