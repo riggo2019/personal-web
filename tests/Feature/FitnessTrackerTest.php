@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Food;
 use App\Models\User;
+use App\Services\FoodImportService;
 use Database\Seeders\VietnameseFoodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class FitnessTrackerTest extends TestCase
@@ -252,5 +254,63 @@ class FitnessTrackerTest extends TestCase
             ->assertOk()
             ->assertJsonPath('goal_plan.estimated_days', 88)
             ->assertJsonPath('goal_plan.daily_deficit_goal', 440);
+    }
+
+    public function test_food_template_downloads_and_excel_csv_sql_import(): void
+    {
+        $user = User::factory()->create();
+
+        // 1. Tải 3 định dạng mẫu (.xlsx, .csv, .sql)
+        $this->actingAs($user)
+            ->get('/fitness/api/foods/template/xlsx')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($user)
+            ->get('/fitness/api/foods/template/csv')
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->get('/fitness/api/foods/template/sql')
+            ->assertOk()
+            ->assertSee('INSERT INTO foods', false);
+
+        // 2. Import file Excel .xlsx thật (dùng chính file mẫu sinh ra)
+        $service = app(FoodImportService::class);
+        $xlsxBinary = $service->generateXlsxTemplate();
+        $xlsxFile = UploadedFile::fake()->createWithContent('mau.xlsx', $xlsxBinary);
+
+        $this->actingAs($user)
+            ->post('/fitness/api/foods/import', [
+                'type' => 'excel',
+                'file' => $xlsxFile,
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('summary.imported', 5)
+            ->assertJsonPath('summary.skipped', 0);
+
+        $this->assertEquals(5, Food::where('user_id', $user->id)->where('is_custom', true)->count());
+
+        // 3. Import SQL INSERT hợp lệ (thêm 1 mới + cập nhật 1 món trùng tên)
+        $sqlPayload = "INSERT INTO foods (name, category, kcal_per_100g, protein_per_100g, carb_per_100g, fat_per_100g) VALUES\n"
+            . "('Ức gà áp chảo mật ong', 'Đạm', 190, 30, 5, 4.5),\n"
+            . "('Bánh chuối yến mạch', 'Tinh bột', 210, 7.5, 34.2, 5.1);";
+
+        $this->actingAs($user)
+            ->postJson('/fitness/api/foods/import', [
+                'type' => 'sql',
+                'sql_text' => $sqlPayload,
+            ])
+            ->assertOk()
+            ->assertJsonPath('summary.imported', 1)
+            ->assertJsonPath('summary.updated', 1);
+
+        // 4. Chặn SQL nguy hiểm (DROP TABLE)
+        $this->actingAs($user)
+            ->postJson('/fitness/api/foods/import', [
+                'type' => 'sql',
+                'sql_text' => 'DROP TABLE users;',
+            ])
+            ->assertStatus(422);
     }
 }

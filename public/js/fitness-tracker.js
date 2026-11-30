@@ -870,6 +870,42 @@
         openModal('modal-food-editor');
     }
 
+    function openFoodImportModal() {
+        document.getElementById('form-import-excel').reset();
+        document.getElementById('form-import-sql').reset();
+        const resBox = document.getElementById('import-result-box');
+        resBox.classList.add('hidden');
+        resBox.innerHTML = '';
+        setImportTabUI('excel');
+        openModal('modal-food-import');
+    }
+
+    function setImportTabUI(tab) {
+        document.querySelectorAll('.import-tab-btn').forEach(btn => {
+            const active = btn.dataset.importTab === tab;
+            btn.className = active
+                ? 'import-tab-btn py-2 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
+                : 'import-tab-btn py-2 rounded-lg text-xs font-bold transition text-slate-500 dark:text-slate-400';
+        });
+        document.getElementById('form-import-excel').classList.toggle('hidden', tab !== 'excel');
+        document.getElementById('form-import-sql').classList.toggle('hidden', tab !== 'sql');
+    }
+
+    function renderImportResult(res) {
+        const box = document.getElementById('import-result-box');
+        const s = res.summary || { imported: 0, updated: 0, skipped: 0, errors: [] };
+        box.className = 'rounded-2xl p-3.5 text-xs space-y-1.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-200';
+        let html = `<div class="font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i> ${escapeHtml(res.message)}</div>`;
+        html += `<div>Thêm mới: <strong>${s.imported}</strong> &bull; Cập nhật: <strong>${s.updated}</strong> &bull; Bỏ qua: <strong>${s.skipped}</strong></div>`;
+        if (s.errors && s.errors.length > 0) {
+            html += `<div class="pt-1.5 border-t border-emerald-200/70 dark:border-emerald-700/50 text-amber-700 dark:text-amber-300 space-y-0.5">`
+                + s.errors.map(err => `<div>• ${escapeHtml(err)}</div>`).join('')
+                + `</div>`;
+        }
+        box.innerHTML = html;
+        box.classList.remove('hidden');
+    }
+
     async function deleteCustomFood(id) {
         if (!confirm('Xóa thực phẩm tự tạo này khỏi thư viện?')) return;
         const res = await apiFetch(`/foods/${id}`, { method: 'DELETE' });
@@ -1236,6 +1272,55 @@
         document.getElementById('lib-category-filter').addEventListener('change', loadFoodLibrary);
         document.getElementById('lib-only-custom').addEventListener('change', loadFoodLibrary);
 
+        // Food Import Modal bindings
+        document.querySelectorAll('.import-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => setImportTabUI(btn.dataset.importTab));
+        });
+
+        document.getElementById('btn-fill-sample-sql').addEventListener('click', () => {
+            document.getElementById('import-sql-text').value =
+`INSERT INTO foods (name, category, kcal_per_100g, protein_per_100g, carb_per_100g, fat_per_100g) VALUES
+('Ức gà áp chảo mật ong', 'Đạm', 185, 29.5, 4.5, 4.8),
+('Cơm gạo lứt trộn đậu đen', 'Tinh bột', 128, 4.2, 25.6, 1.1),
+('Salad ức gà sốt mè rang', 'Rau củ', 112, 11.4, 6.2, 4.5);`;
+        });
+
+        document.getElementById('form-import-excel').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('import-excel-file');
+            if (!fileInput.files || !fileInput.files[0]) {
+                showToast('Vui lòng chọn file Excel (.xlsx) hoặc CSV (.csv).', 'warning');
+                return;
+            }
+            const fd = new FormData();
+            fd.append('type', 'excel');
+            fd.append('file', fileInput.files[0]);
+            const res = await apiFetch('/foods/import', { method: 'POST', body: fd });
+            showToast(res.message, 'success');
+            renderImportResult(res);
+            await loadFoodLibrary();
+        });
+
+        document.getElementById('form-import-sql').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('import-sql-file');
+            const sqlText = document.getElementById('import-sql-text').value.trim();
+            const fd = new FormData();
+            fd.append('type', 'sql');
+            if (fileInput.files && fileInput.files[0]) {
+                fd.append('file', fileInput.files[0]);
+            } else if (sqlText !== '') {
+                fd.append('sql_text', sqlText);
+            } else {
+                showToast('Vui lòng chọn file .sql hoặc dán câu lệnh INSERT INTO foods.', 'warning');
+                return;
+            }
+            const res = await apiFetch('/foods/import', { method: 'POST', body: fd });
+            showToast(res.message, 'success');
+            renderImportResult(res);
+            await loadFoodLibrary();
+        });
+
         // Food Editor Modal submit
         document.getElementById('form-food-editor').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1322,6 +1407,7 @@
         openAddMealModal,
         openWorkoutModal,
         openFoodEditorModal,
+        openFoodImportModal,
         closeModal,
         selectFoodForMeal,
         quickEditMeal,

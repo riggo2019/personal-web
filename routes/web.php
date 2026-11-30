@@ -49,6 +49,10 @@ Route::middleware('auth')->group(function () {
             Route::delete('/meals/{mealEntry}', [MealEntryController::class, 'destroy'])->name('meals.destroy');
 
             Route::get('/foods', [FoodController::class, 'index'])->name('foods.index');
+            Route::get('/foods/template/{format}', [FoodController::class, 'downloadTemplate'])
+                ->whereIn('format', ['xlsx', 'csv', 'sql'])
+                ->name('foods.template');
+            Route::post('/foods/import', [FoodController::class, 'import'])->name('foods.import');
             Route::post('/foods', [FoodController::class, 'store'])->name('foods.store');
             Route::put('/foods/{food}', [FoodController::class, 'update'])->name('foods.update');
             Route::delete('/foods/{food}', [FoodController::class, 'destroy'])->name('foods.destroy');

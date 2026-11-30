@@ -476,9 +476,14 @@
                         <h2 class="text-base font-extrabold">Thư viện Thực phẩm (trên 100g)</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Hỗ trợ tìm kiếm không dấu tiếng Việt (VD: "uc ga", "dau phu", "com trang").</p>
                     </div>
-                    <button type="button" onclick="window.FitnessApp.openFoodEditorModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-sm transition self-start sm:self-auto">
-                        <i class="fa-solid fa-plus mr-1"></i> Thêm thực phẩm cá nhân
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <button type="button" onclick="window.FitnessApp.openFoodImportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-import"></i> Nhập Excel / SQL
+                        </button>
+                        <button type="button" onclick="window.FitnessApp.openFoodEditorModal()" class="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold shadow-sm transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Thêm thực phẩm cá nhân
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Filters -->
@@ -907,6 +912,98 @@
                     Lưu thực phẩm
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- =======================================================
+         MODAL 4: NHẬP HÀNG LOẠT THỰC PHẨM BẰNG EXCEL / CSV / SQL
+         ======================================================= -->
+    <div id="modal-food-import" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold flex items-center gap-2">
+                        <i class="fa-solid fa-file-import text-emerald-500"></i> Nhập thực phẩm bằng Excel / SQL
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Thêm hàng loạt món vào Thư viện cá nhân (tối đa 500 món/lần).</p>
+                </div>
+                <button type="button" onclick="window.FitnessApp.closeModal('modal-food-import')" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <!-- Khu vực tải file mẫu -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/70 space-y-2.5">
+                    <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-download text-orange-500"></i> Tải file mẫu chuẩn (gồm sẵn 5 món ví dụ):
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('fitness.api.foods.template', ['format' => 'xlsx']) }}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i> Mẫu Excel (.xlsx)
+                        </a>
+                        <a href="{{ route('fitness.api.foods.template', ['format' => 'csv']) }}" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-csv"></i> Mẫu CSV (.csv)
+                        </a>
+                        <a href="{{ route('fitness.api.foods.template', ['format' => 'sql']) }}" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-database"></i> Mẫu SQL (.sql)
+                        </a>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                        6 cột chuẩn trên 100g: <code class="font-mono text-orange-600 dark:text-orange-400">name, category, kcal_per_100g, protein_per_100g, carb_per_100g, fat_per_100g</code>. Trùng tên món cá nhân sẽ tự động cập nhật.
+                    </p>
+                </div>
+
+                <!-- Chọn chế độ Excel hoặc SQL -->
+                <div class="grid grid-cols-2 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                    <button type="button" data-import-tab="excel" class="import-tab-btn py-2 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-file-excel mr-1"></i> File Excel / CSV
+                    </button>
+                    <button type="button" data-import-tab="sql" class="import-tab-btn py-2 rounded-lg text-xs font-bold transition">
+                        <i class="fa-solid fa-code mr-1"></i> File / Câu lệnh SQL
+                    </button>
+                </div>
+
+                <!-- FORM 1: EXCEL / CSV -->
+                <form id="form-import-excel" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">Chọn file Excel (.xlsx) hoặc CSV (.csv) *</label>
+                        <input id="import-excel-file" type="file" accept=".xlsx,.csv,.txt" required
+                            class="w-full px-3 py-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs font-semibold file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 dark:file:bg-emerald-950 dark:file:text-emerald-300">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                        <i class="fa-solid fa-upload mr-1.5"></i> Tải lên & Nhập từ Excel / CSV
+                    </button>
+                </form>
+
+                <!-- FORM 2: SQL -->
+                <form id="form-import-sql" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">Tải lên file .sql (tùy chọn)</label>
+                        <input id="import-sql-file" type="file" accept=".sql,.txt"
+                            class="w-full px-3 py-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-xs font-semibold file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950 dark:file:text-indigo-300">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold">Hoặc dán trực tiếp câu lệnh SQL INSERT</label>
+                            <button type="button" id="btn-fill-sample-sql" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                Chèn SQL mẫu
+                            </button>
+                        </div>
+                        <textarea id="import-sql-text" rows="6" placeholder="INSERT INTO foods (name, category, kcal_per_100g, protein_per_100g, carb_per_100g, fat_per_100g) VALUES ('Ức gà nướng mật ong', 'Đạm', 185, 29.5, 4.5, 4.8);"
+                            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                        <p class="text-[10px] text-slate-400 mt-1">
+                            <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i> Hệ thống chỉ phân tích cú pháp <code>INSERT INTO foods</code> an toàn và tự gắn <code>user_id</code> của bạn (không chạy SQL trực tiếp).
+                        </p>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+                        <i class="fa-solid fa-database mr-1.5"></i> Phân tích & Nhập từ SQL
+                    </button>
+                </form>
+
+                <!-- Kết quả nhập -->
+                <div id="import-result-box" class="hidden rounded-2xl p-3.5 text-xs space-y-1.5"></div>
+            </div>
         </div>
     </div>
 
