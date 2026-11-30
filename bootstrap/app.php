@@ -19,5 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->report(function (\Throwable $e): void {
+            if (app()->environment('production')) {
+                error_log(sprintf(
+                    '[APP_ERR] %s: %s (%s:%d)',
+                    get_class($e),
+                    $e->getMessage(),
+                    $e->getFile(),
+                    $e->getLine()
+                ));
+            }
+        });
     })->create();
