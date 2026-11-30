@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Siêu Dự Án - Nền Tảng Công Nghệ Tương Tác 3D Hiện Đại</title>
-    <meta name="description" content="Trang chủ công nghệ cao với hiệu ứng 3D tương tác Banner Three.js, chuyển động theo cuộn chuột GSAP ScrollTrigger và tông màu Cam Công Nghệ rực rỡ.">
+    <title>Siêu Dự Án - Hệ Sinh Thái Ứng Dụng Web, Sức Khỏe & Tương Tác 3D</title>
+    <meta name="description" content="Cổng ứng dụng đa năng: Theo dõi Calo & TDEE động, Game Gộp Vật Thể vật lý và Mô phỏng Ngã Tư 3D.">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -200,7 +200,7 @@
         }
     </style>
 </head>
-<body class="bg-darkBg text-slate-100">
+<body class="bg-darkBg text-slate-100 pb-20 md:pb-0">
 
     <!-- Ambient Glow & Background Grid Layer -->
     <div class="ambient-glow"></div>
@@ -220,9 +220,9 @@
                 </div>
                 <div class="flex flex-col">
                     <span class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                        SIÊU DỰ ÁN <span class="text-xs px-1.5 py-0.5 rounded bg-[#FF5500]/20 text-[#FF7A00] border border-[#FF5500]/30 font-mono font-bold">3D CORE</span>
+                        SIÊU DỰ ÁN <span class="text-xs px-1.5 py-0.5 rounded bg-[#FF5500]/20 text-[#FF7A00] border border-[#FF5500]/30 font-mono font-bold">HUB</span>
                     </span>
-                    <span class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Future Tech Platform</span>
+                    <span class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Tiện Ích • Game • 3D</span>
                 </div>
             </a>
 
@@ -355,19 +355,19 @@
                     </div>
                 </div>
 
-                <a href="#projects" class="text-sm font-semibold text-slate-300 hover:text-[#FF7A00] transition">Dự Án 3D</a>
+                <a href="#projects" class="text-sm font-semibold text-slate-300 hover:text-[#FF7A00] transition">Nổi Bật</a>
                 <a href="#contact" class="text-sm font-semibold text-slate-300 hover:text-[#FF7A00] transition">Liên Hệ</a>
             </nav>
 
             <!-- Auth Status & Action Buttons -->
-            <div class="flex items-center gap-3">
-                <a href="{{ route('traffic.simulation') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-200 btn-glass">
-                    <i class="fa-solid fa-traffic-light text-[#FF7A00]"></i>
-                    <span>Giả Lập 3D</span>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="{{ route('fitness.index') }}" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 transition">
+                    <i class="fa-solid fa-fire-flame-curved text-emerald-400"></i>
+                    <span>Calo & TDEE</span>
                 </a>
 
                 @auth
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
+                    <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">
                         <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#FF5500] to-[#FF8A00] flex items-center justify-center text-white font-bold text-xs">
                             {{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
                         </div>
@@ -380,14 +380,81 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="text-xs font-bold text-slate-300 hover:text-white px-2 transition">
+                    <a href="{{ route('login') }}" class="hidden sm:inline-block text-xs font-bold text-slate-300 hover:text-white px-2 transition">
                         Đăng nhập
                     </a>
-                    <a href="{{ route('register') }}" class="btn-orange-glow px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
+                    <a href="{{ route('register') }}" class="btn-orange-glow px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-1.5">
                         <span>Đăng ký</span>
                         <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>
                 @endauth
+
+                <!-- Mobile Hamburger Button -->
+                <button type="button" id="btn-mobile-menu" aria-label="Mở menu ứng dụng" aria-expanded="false"
+                    class="md:hidden w-9 h-9 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-slate-200 hover:text-[#FF7A00] hover:border-[#FF7A00]/50 transition">
+                    <i class="fa-solid fa-bars text-sm" id="icon-mobile-menu"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Slide-Down Menu Drawer -->
+        <div id="mobile-menu-drawer" class="hidden md:hidden max-w-7xl mx-auto mt-2.5 glass-panel rounded-2xl p-4 border border-white/15 shadow-2xl space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FF5500]"></span> Danh Mục Ứng Dụng
+            </div>
+            <div class="grid grid-cols-1 gap-2">
+                <a href="{{ route('fitness.index') }}" class="flex items-center gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-white active:scale-[0.99] transition">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-fire-flame-curved"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold flex items-center gap-2">
+                            Calo, TDEE & Cân Nặng
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase">Sức khỏe</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">Theo dõi ăn uống, TDEE động, biểu đồ & nhập Excel/SQL</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+
+                <a href="{{ route('merge.game') }}" class="flex items-center gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-white active:scale-[0.99] transition">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-cubes-stacked"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold flex items-center gap-2">
+                            Game Gộp Vật Thể
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 uppercase">Giải trí</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">Thả rơi vật lý đa giác, tự chọn ảnh PNG</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+
+                <a href="{{ route('traffic.simulation') }}" class="flex items-center gap-3 p-3 rounded-xl bg-[#FF5500]/10 border border-[#FF5500]/30 text-white active:scale-[0.99] transition">
+                    <div class="w-9 h-9 rounded-xl bg-[#FF5500]/20 text-[#FF7A00] flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-traffic-light"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-bold flex items-center gap-2">
+                            Giả Lập Ngã Tư 3D
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#FF5500]/20 text-orange-300 uppercase">3D Live</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate">Mô phỏng đèn giao thông 4 chiều & xe tự hành AI</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+                </a>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-3 text-slate-300 font-semibold">
+                    <a href="#hero" class="mobile-drawer-link hover:text-[#FF7A00]">Trang chủ</a>
+                    <a href="#features" class="mobile-drawer-link hover:text-[#FF7A00]">Tổng quan</a>
+                    <a href="#contact" class="mobile-drawer-link hover:text-[#FF7A00]">Liên hệ</a>
+                </div>
+                @guest
+                    <a href="{{ route('login') }}" class="text-[#FF7A00] font-bold">Đăng nhập →</a>
+                @endguest
             </div>
         </div>
     </header>
@@ -415,32 +482,74 @@
                 @endauth
 
                 <!-- Main Heading -->
-                <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.1] mb-6">
-                    <span class="gradient-text-orange">Khám Phá Sức Mạnh</span><br>
-                    <span class="text-white">Không Gian</span> 
-                    <span class="gradient-text-pure-orange">Công Nghệ 3D</span>
+                <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.12] mb-4">
+                    <span class="gradient-text-orange">Hệ Sinh Thái Ứng Dụng</span><br>
+                    <span class="text-white">Tiện Ích &amp;</span>
+                    <span class="gradient-text-pure-orange">Tương Tác Đa Nền Tảng</span>
                 </h1>
 
                 <!-- Subtitle -->
-                <p class="text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl font-normal leading-relaxed mb-10 text-balance">
-                    Hòa mình vào thế giới web tương tác thế hệ mới. Kết hợp hoàn mỹ giữa <span class="text-[#FF7A00] font-semibold">Three.js</span>, hiệu ứng cuộn trang <span class="text-[#FF7A00] font-semibold">GSAP ScrollTrigger</span> và ngôn ngữ thiết kế kính mờ cao cấp.
+                <p class="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed mb-7 text-balance">
+                    Truy cập nhanh mọi công cụ ngay tại một nơi: <span class="text-emerald-400 font-semibold">Theo dõi Calo &amp; TDEE động</span>, <span class="text-amber-400 font-semibold">Game Gộp Vật Thể</span> và <span class="text-[#FF7A00] font-semibold">Mô phỏng Ngã Tư 3D</span>.
                 </p>
 
-                <!-- Hero Call to Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-                    <a href="#features" class="btn-orange-glow w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-white text-base flex items-center justify-center gap-2.5">
-                        <i class="fa-solid fa-bolt-lightning text-sm"></i>
-                        <span>Khám Phá Ngay</span>
+                <!-- Quick App Launcher Grid (Chạm 1 phát vào thẳng từng ứng dụng trên cả Mobile & Desktop) -->
+                <div class="w-full max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left mb-8">
+                    <!-- App 1: Calo, TDEE & Cân nặng -->
+                    <a href="{{ route('fitness.index') }}" class="glass-card p-4 sm:p-5 rounded-2xl border border-emerald-500/40 hover:border-emerald-400 flex sm:flex-col items-center sm:items-start gap-3.5 group">
+                        <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-fire-flame-curved"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="text-sm sm:text-base font-extrabold text-white group-hover:text-emerald-400 transition truncate">Calo &amp; TDEE Động</h3>
+                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex-shrink-0">Sức khỏe</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-snug line-clamp-2">
+                                Nhật ký 68+ món ăn Việt, TDEE động, biểu đồ cân nặng &amp; nhập Excel/SQL.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-emerald-400 sm:hidden"></i>
                     </a>
-                    <a href="{{ route('traffic.simulation') }}" class="btn-glass w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-slate-200 text-base flex items-center justify-center gap-2.5">
-                        <i class="fa-solid fa-cubes text-[#FF7A00]"></i>
-                        <span>Xem Mô Phỏng 3D</span>
+
+                    <!-- App 2: Game Gộp Vật Thể -->
+                    <a href="{{ route('merge.game') }}" class="glass-card p-4 sm:p-5 rounded-2xl border border-amber-500/40 hover:border-amber-400 flex sm:flex-col items-center sm:items-start gap-3.5 group">
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cubes-stacked"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="text-sm sm:text-base font-extrabold text-white group-hover:text-amber-400 transition truncate">Game Gộp Vật Thể</h3>
+                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 flex-shrink-0">Giải trí</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-snug line-clamp-2">
+                                Tùy chỉnh ảnh PNG xóa nền, thả rơi vật lý đa giác &amp; hút gộp cấp độ.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-amber-400 sm:hidden"></i>
+                    </a>
+
+                    <!-- App 3: Giả Lập Ngã Tư 3D -->
+                    <a href="{{ route('traffic.simulation') }}" class="glass-card p-4 sm:p-5 rounded-2xl border border-[#FF5500]/40 hover:border-[#FF7A00] flex sm:flex-col items-center sm:items-start gap-3.5 group">
+                        <div class="w-11 h-11 rounded-xl bg-[#FF5500]/20 border border-[#FF5500]/40 flex items-center justify-center text-[#FF7A00] text-lg flex-shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-traffic-light"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <h3 class="text-sm sm:text-base font-extrabold text-white group-hover:text-[#FF7A00] transition truncate">Giả Lập Ngã Tư 3D</h3>
+                                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[#FF5500]/20 text-orange-300 border border-[#FF5500]/30 flex-shrink-0">3D Live</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-snug line-clamp-2">
+                                Mô phỏng ngã tư 4 chiều, đèn tín hiệu phát sáng &amp; ô tô tự hành AI.
+                            </p>
+                        </div>
+                        <i class="fa-solid fa-arrow-right text-xs text-[#FF7A00] sm:hidden"></i>
                     </a>
                 </div>
 
                 <!-- Mouse Scroll Down Hint -->
-                <div class="mt-16 flex flex-col items-center gap-2 text-slate-400 animate-bounce">
-                    <span class="text-xs uppercase tracking-widest font-semibold text-slate-400">Cuộn xuống để tương tác</span>
+                <div class="mt-4 hidden sm:flex flex-col items-center gap-2 text-slate-400 animate-bounce">
+                    <span class="text-xs uppercase tracking-widest font-semibold text-slate-400">Cuộn xuống để xem thêm</span>
                     <i class="fa-solid fa-chevron-down text-sm text-[#FF7A00]"></i>
                 </div>
 
@@ -680,10 +789,11 @@
                     <div>
                         Thiết kế với <i class="fa-solid fa-heart text-[#FF5500]"></i> &bull; Nền Tảng Tương Tác Công Nghệ Cao 60FPS
                     </div>
-                    <div class="flex items-center gap-4 text-slate-400">
+                    <div class="flex flex-wrap items-center justify-center gap-4 text-slate-400">
                         <a href="#hero" class="hover:text-white transition">Đầu Trang</a>
-                        <a href="{{ route('traffic.simulation') }}" class="hover:text-white transition">Mô Phỏng 3D</a>
-                        <a href="{{ route('merge.game') }}" class="hover:text-white transition">Game Gộp Vật Thể</a>
+                        <a href="{{ route('fitness.index') }}" class="hover:text-emerald-400 transition">Calo &amp; TDEE</a>
+                        <a href="{{ route('merge.game') }}" class="hover:text-amber-400 transition">Game Gộp Vật Thể</a>
+                        <a href="{{ route('traffic.simulation') }}" class="hover:text-[#FF7A00] transition">Mô Phỏng 3D</a>
                     </div>
                 </div>
             </footer>
@@ -691,6 +801,58 @@
         </section>
 
     </main>
+
+    <!-- Mobile Bottom Quick Access Dock -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0b0d14]/95 backdrop-blur-xl border-t border-white/10 px-2 py-2 grid grid-cols-4 gap-1" aria-label="Điều hướng nhanh di động">
+        <a href="#hero" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-slate-300 hover:text-white active:bg-white/10">
+            <i class="fa-solid fa-house text-sm mb-0.5 text-[#FF7A00]"></i>
+            <span>Trang chủ</span>
+        </a>
+        <a href="{{ route('fitness.index') }}" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20">
+            <i class="fa-solid fa-fire-flame-curved text-sm mb-0.5 text-emerald-400"></i>
+            <span>Calo &amp; TDEE</span>
+        </a>
+        <a href="{{ route('merge.game') }}" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-amber-300 hover:bg-white/5">
+            <i class="fa-solid fa-cubes-stacked text-sm mb-0.5 text-amber-400"></i>
+            <span>Game Gộp</span>
+        </a>
+        <a href="{{ route('traffic.simulation') }}" class="flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-orange-300 hover:bg-white/5">
+            <i class="fa-solid fa-traffic-light text-sm mb-0.5 text-[#FF7A00]"></i>
+            <span>Ngã Tư 3D</span>
+        </a>
+    </nav>
+
+    <script>
+        (function () {
+            const btn = document.getElementById('btn-mobile-menu');
+            const drawer = document.getElementById('mobile-menu-drawer');
+            const icon = document.getElementById('icon-mobile-menu');
+            if (!btn || !drawer) return;
+
+            const toggle = (forceClose = false) => {
+                const isOpen = !drawer.classList.contains('hidden');
+                const nextOpen = forceClose ? false : !isOpen;
+                drawer.classList.toggle('hidden', !nextOpen);
+                btn.setAttribute('aria-expanded', String(nextOpen));
+                if (icon) {
+                    icon.className = nextOpen ? 'fa-solid fa-xmark text-base' : 'fa-solid fa-bars text-sm';
+                }
+            };
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggle();
+            });
+            document.querySelectorAll('.mobile-drawer-link').forEach(link => {
+                link.addEventListener('click', () => toggle(true));
+            });
+            document.addEventListener('click', (e) => {
+                if (!drawer.classList.contains('hidden') && !drawer.contains(e.target) && !btn.contains(e.target)) {
+                    toggle(true);
+                }
+            });
+        })();
+    </script>
 
     <!-- ===================================================================
          JAVASCRIPT LOGIC: THREE.JS 3D SCENE & GSAP SCROLLTRIGGER ENGINE
