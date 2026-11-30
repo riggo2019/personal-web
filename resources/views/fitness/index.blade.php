@@ -915,7 +915,7 @@
         window.__FITNESS_BOOTSTRAP__ = {
             todayVn: @json($todayVn),
             initialDay: @json($initialDay),
-            apiBase: @json(url('/fitness/api')),
+            apiBase: '/fitness/api',
             csrfToken: @json(csrf_token()),
             mealTypes: @json($mealTypes)
         };
