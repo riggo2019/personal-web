@@ -19,6 +19,19 @@ foreach ([
     }
 }
 
+// Đảm bảo cấu hình an toàn cho Vercel Serverless ngay cả khi project env được copy từ .env local
+foreach ([
+    'VIEW_COMPILED_PATH' => '/tmp/views',
+    'LOG_CHANNEL' => 'stderr',
+    'SESSION_DRIVER' => 'cookie',
+    'SESSION_SECURE_COOKIE' => 'true',
+    'CACHE_STORE' => 'array',
+] as $key => $val) {
+    putenv("{$key}={$val}");
+    $_ENV[$key] = $val;
+    $_SERVER[$key] = $val;
+}
+
 require __DIR__ . '/../vendor/autoload.php';
 
 /** @var Application $app */
