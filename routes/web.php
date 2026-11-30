@@ -23,12 +23,18 @@ Route::get('/db-health', function () {
             ->filter()
             ->values()
             ->all();
+        $databases = collect(\Illuminate\Support\Facades\DB::select('SHOW DATABASES'))
+            ->map(fn ($r) => array_values((array) $r)[0] ?? null)
+            ->reject(fn ($d) => in_array($d, ['INFORMATION_SCHEMA', 'PERFORMANCE_SCHEMA', 'METRICS_SCHEMA', 'mysql', 'sys'], true))
+            ->values()
+            ->all();
 
         return response()->json([
             'connected' => true,
             'driver' => config('database.default'),
             'port' => $cfg['port'] ?? null,
             'database' => $cfg['database'] ?? null,
+            'databases' => $databases,
             'is_tidb' => str_contains((string) ($cfg['host'] ?? ''), 'tidbcloud.com'),
             'ssl_ca_used' => $sslCa,
             'ssl_ca_exists' => $sslCa ? is_file($sslCa) : false,
